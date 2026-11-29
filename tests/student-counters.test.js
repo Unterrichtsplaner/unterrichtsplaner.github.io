@@ -120,16 +120,16 @@ describe('H12: Schülerliste passt auf schmale Bildschirme', () => {
     expect(css).toMatch(/#main-content:has\(#view-students\.active\)[^{]*\{\s*min-width:\s*0/);
   });
 
-  it('Zähler stehen in einem eigenen Block, der auf dem Handy unter den Namen rutscht', () => {
+  it('Zähler stehen in einem eigenen Block, der auf dem Handy mit aufgedeckten Noten unter den Namen rutscht (BI5)', () => {
     const wrap = document.querySelector('#students-container .student-row .student-counters');
     expect(wrap).not.toBeNull();
     expect(wrap.querySelectorAll('.student-counter').length).toBe(2);
     const phone = css.match(/@media\s*\(max-width:\s*600px\)\s*\{([^@]*?)\n\}/g).join('\n');
-    expect(phone).toMatch(/\.student-row\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(phone).toMatch(/\.student-row:has\(\.student-grade-badge\)\s*\{[^}]*flex-wrap:\s*wrap/);
     expect(phone).toMatch(/\.student-counters\s*\{[^}]*flex-basis:\s*100%/);
     // Maßgeblich ist die Breite der Liste: bei 640 px mit Seitenleiste blieben sonst 45 px für den Namen
     expect(css).toMatch(/#students-container\s*\{[^}]*container-type:\s*inline-size/);
-    expect(css).toMatch(/@container\s*\(max-width:\s*\d+px\)\s*\{[^@]*\.student-row\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@container\s*\(max-width:\s*\d+px\)\s*\{[^@]*\.student-row:has\(\.student-grade-badge\)\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 
   it('Dashboard füllt schmale Bildschirme, statt auf seinen Inhalt zu schrumpfen', () => {

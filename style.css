@@ -1122,17 +1122,21 @@ select option{background:var(--bg-secondary);}
 }
 .nav-item span.nav-short { display: none; }   /* Kurzform wurde nur bei 6 Punkten gebraucht; seit AH21 sind es auf dem Handy 5 */
 #students-container { container-type: inline-size; }
-/* Schmal: Zahlen unter den Namen, mit eigener Bezeichnung statt Kopfzeile */
+/* Schmal: Zahlen mit eigener Bezeichnung statt Kopfzeile. Noten verborgen (Normalfall): nur „Fehlt“, das passt neben den
+   Namen – eine Zeile je Kind (BI5, vorher ~105 px hoch, nur 4 Kinder im Bild). Noten aufgedeckt (Mitarbeit + Schnitt):
+   Zahlen in einer zweiten Zeile, sonst blieben vom Namen nur ein paar Buchstaben. */
 @container (max-width: 520px) {
-  .student-row { flex-wrap: wrap; row-gap: 2px; }
-  .student-counters { order: 3; flex-basis: 100%; margin: 0; gap: var(--space-4); }
+  .student-row:has(.student-grade-badge) { flex-wrap: wrap; row-gap: 2px; }
+  .student-row:has(.student-grade-badge) .student-counters { order: 3; flex-basis: 100%; margin: 0; gap: var(--space-4); }
+  .student-row { padding-top: var(--space-2); padding-bottom: var(--space-2); }
   .student-counter[data-kind] { width: auto; }
   .student-counter-label { display: inline; }
   .students-head { display: none; }
 }
 @media (max-width: 600px) {
-  .student-row { flex-wrap: wrap; row-gap: 2px; }
-  .student-counters { order: 3; flex-basis: 100%; margin: 0; gap: var(--space-4); }
+  .student-row:has(.student-grade-badge) { flex-wrap: wrap; row-gap: 2px; }
+  .student-row:has(.student-grade-badge) .student-counters { order: 3; flex-basis: 100%; margin: 0; gap: var(--space-4); }
+  .student-row { padding-top: var(--space-2); padding-bottom: var(--space-2); }
   .student-counter[data-kind] { width: auto; }
   .student-counter-label { display: inline; }
   .students-head { display: none; }
