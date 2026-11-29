@@ -832,12 +832,12 @@ select option{background:var(--bg-secondary);}
 
 @media(max-width:600px){
   #app{flex-direction:column;min-height:0;padding-bottom:0;}   /* Handy quer: nicht höher als der Bildschirm; Abstand zum Home-Balken hält die Leiste unten */
-  #sidebar{order:2;width:100%;flex-direction:row;padding:var(--space-2) var(--space-3);border-right:none;border-top:1px solid var(--border);padding-bottom:calc(var(--space-2) + env(safe-area-inset-bottom));}   /* Leiste unten, mit dem Daumen erreichbar (AH21) */
+  #sidebar{order:2;width:100%;flex-direction:row;padding:var(--space-2) var(--space-3);border-right:none;border-top:1px solid var(--border);padding-bottom:max(var(--space-2), calc(env(safe-area-inset-bottom) - var(--space-3)));}   /* Leiste unten, mit dem Daumen erreichbar (AH21); unten nur bis knapp über den Home-Balken, sonst 91 pt hoch (BI1) */
   .sidebar-header{display:none;}   /* Suche als Lupe im Dashboard und in der Klassenübersicht (BUGS I19, AH47) */
   .nav-items{flex-direction:row;align-items:center;}
   .nav-item span{display:none;}
   .sidebar-footer{border-top:none;padding:0;height:auto;}   /* 80 px zogen die ganze Leiste und die aktive Pille hoch */
-  #sidebar.collapsed{width:100%;padding:var(--space-2) var(--space-3);padding-bottom:calc(var(--space-2) + env(safe-area-inset-bottom));}  /* ☰ darf die Leiste nicht auf 88 px stauchen */
+  #sidebar.collapsed{width:100%;padding:var(--space-1) var(--space-3);padding-bottom:max(var(--space-2), calc(env(safe-area-inset-bottom) - var(--space-3)));}  /* ☰ darf die Leiste nicht auf 88 px stauchen */
   .sidebar-footer{display:none;}   /* Einstellungen als Zahnrad im Dashboard: unten nur 5 Punkte (AH21) */
   .dash-settings-btn{display:inline-flex;width:44px;height:44px;}
   .nav-item.needs-attention::after{left:calc(50% + 4px);}
@@ -1115,7 +1115,7 @@ select option{background:var(--bg-secondary);}
 }
 /* Handy-Navigation: gleich breite Felder mit kurzer Beschriftung unter dem Symbol (BUGS O7) */
 @media (max-width: 600px) {
-  #sidebar { padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom)); gap: var(--space-1); }   /* Leiste unten: Abstand zum Home-Balken (AH21) */
+  #sidebar { padding: var(--space-1) var(--space-2) max(var(--space-2), calc(env(safe-area-inset-bottom) - var(--space-3))); gap: var(--space-1); }   /* Leiste unten: Beschriftung knapp über dem Home-Balken, ohne Home-Balken 8 px (AH21, BI1) */
   .nav-items { flex: 1 1 0; gap: var(--space-1); padding: 0; }   /* 5 Menüpunkte gleich breit; Einstellungen als Zahnrad im Dashboard (AH21) */
   .nav-item, #sidebar.collapsed .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: var(--space-1) 0; border-radius:var(--radius-md); }
   .nav-item span, #sidebar.collapsed .nav-item span { display: block; font-size: 10px; font-weight: 600; line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

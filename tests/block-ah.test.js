@@ -191,7 +191,7 @@ describe('AH17: was sich markieren lässt', () => {
 describe('AH21: Handy-Menüleiste unten', () => {
   const phone = () => CSS.match(/@media\(max-width:600px\)\{([\s\S]*?)\n\}/)[1];
   it('Leiste unten mit Abstand zum Home-Balken, Rand oben; App selbst ohne Abstand unten', () => {
-    expect(phone()).toMatch(/#sidebar\{[^}]*order:2;[^}]*border-top:1px solid var\(--border\);[^}]*padding-bottom:calc\(var\(--space-2\) \+ env\(safe-area-inset-bottom\)\);/);
+    expect(phone()).toMatch(/#sidebar\{[^}]*order:2;[^}]*border-top:1px solid var\(--border\);[^}]*padding-bottom:max\(var\(--space-2\), calc\(env\(safe-area-inset-bottom\) - var\(--space-3\)\)\);/);
     expect(phone()).toMatch(/#app\{[^}]*padding-bottom:0;/);
   });
   it('Einstellungen nicht in der Leiste, sondern als Zahnrad im Dashboard (nur Handy)', () => {
