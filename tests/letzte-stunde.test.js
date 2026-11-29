@@ -78,7 +78,7 @@ describe('Symbole auf Sitzplan-Karten (AH57)', () => {
     expect(card.style.getPropertyValue('--sc')).toMatch(/^-?[\d.]+px$/);   // jsdom hat kein Layout, darum keine echte Größe
     app('switchView("dashboard")');
   });
-  it('kleine Karten (Handy) behalten die Punkte in der Ecke', () => {
-    expect(css).toMatch(/\.seating-card\.tiny \.sc-mark\{display:block;width:5px;height:5px;/);
+  it('kleine Karten (Handy): seit BI2 echte Symbole in der Ecke statt Punkten, die mit der Karte wachsen', () => {
+    expect(css).toMatch(/\.seating-card\.tiny \.sc-mark \.ico\{display:block;width:clamp\(9px,calc\(var\(--sc,60px\) \* 0\.22\),12px\)/);
   });
 });

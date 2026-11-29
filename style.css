@@ -1190,16 +1190,27 @@ select option{background:var(--bg-secondary);}
   .cockpit-count{padding:0 var(--space-2);}
   .cockpit-time{width:124px;}
 }
-/* Handy: Zeit + „Stunde“ oben, Thema und Zähler darunter */
+/* Handy: eine Zeile (BI2) – links klein wann, daneben Thema und Zähler, rechts „Stunde“; ca. 60 statt 100 px hoch.
+   Nur „Weiter zu …“ bekommt eine eigene Zeile darunter. */
 @container seating (max-width: 520px) {
-  .seating-cockpit{margin:var(--space-2) var(--space-3) 0;flex-wrap:wrap;gap:var(--space-2) var(--space-3);padding:var(--space-2) var(--space-3);}
-  .cockpit-time{flex:1;width:auto;border-right:none;padding:0;}
-  .cockpit-mins b{font-size:26px;}
-  .cockpit-main{order:10;flex-basis:100%;}
+  .seating-cockpit{margin:var(--space-2) var(--page-x) 0;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-1) var(--space-2) var(--space-1) var(--space-3);}
+  .cockpit-time{flex:0 0 auto;width:auto;max-width:40%;gap:1px;padding:0 var(--space-3) 0 0;}
+  .cockpit-kicker{font-size:10px;line-height:12px;}
+  .cockpit-when{font-size:16px;line-height:20px;}
+  .cockpit-mins b{font-size:20px;}
+  .cockpit-progress{height:4px;}
+  .cockpit-time .cockpit-next{display:none;}
+  .cockpit-sub{line-height:13px;}
+  .cockpit-main{flex:1 1 0;min-width:0;flex-direction:row;align-items:center;gap:var(--space-2);}
+  .cockpit-topic{flex:1 1 auto;min-width:0;}
   .cockpit-topic-label{display:none;}
   .cockpit-topic-text{font-size:14px;}
+  .cockpit-counts{flex:0 0 auto;overflow:visible;}   /* Zähler ganz, das Thema schrumpft */
+  .cockpit-count{min-height:28px;padding:0 var(--space-1);font-size:12px;}
+  .cockpit-count-label{display:none;}
   .cockpit-lesson-btn{padding:0 var(--space-3);}
   .cockpit-lesson-btn span{display:none;}
+  .cockpit-switch-btn{order:10;flex-basis:100%;max-width:none;justify-content:center;}
 }
 /* Karten: Symbole oben links, Mitarbeit-Verlauf als Punkte */
 .seating-card .sc-marks{position:absolute;top:5px;left:6px;display:flex;gap:var(--space-1);color:var(--text-muted);}
@@ -1217,9 +1228,17 @@ select option{background:var(--bg-secondary);}
 /* Ohne Zeilenhöhe: Als Text saß das Symbol auf der Schriftlinie, 6–8 px unter der Ecke (Rückmeldung 09.11.) */
 .seating-card:not(.tiny) .sc-mark{display:block;line-height:0;}
 .seating-card:not(.tiny) .sc-mark .ico{display:block;width:clamp(8px,calc(var(--sc,100px) * 0.14),13px);height:clamp(8px,calc(var(--sc,100px) * 0.14),13px);}
-/* kleine Karten (Handy): Symbole als Punkte, sonst verdecken sie den Namen */
-.seating-card.tiny .sc-mark .ico{display:none;}
-.seating-card.tiny .sc-mark{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;}
+/* Handy hochkant: Karten höher als breit (BI2) – Name etwas größer und auf zwei Zeilen statt „Maximili…“ */
+.seating-card.tiny.tall .sc-name{font-size:12px;line-height:1.15;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:normal;}
+/* Kleine Karten (Handy): auch hier echte Symbole statt 5-px-Punkten, die niemand unterscheiden konnte (BI2).
+   Sie wachsen mit der Karte (60 px → 12 px) und bleiben in der Ecke über dem Namen. */
+.seating-card.tiny .sc-marks{gap:1px;}
+.seating-card.tiny .sc-mark{display:block;line-height:0;}
+.seating-card.tiny .sc-mark .ico{display:block;width:clamp(9px,calc(var(--sc,60px) * 0.22),12px);height:clamp(9px,calc(var(--sc,60px) * 0.22),12px);}
+/* Mit dem Finger (Handy, iPad): Symbole mindestens 12 px, sonst sind sie auf 55–100-px-Karten nur 8–13 px groß (BI2) */
+@media (pointer: coarse){
+  .seating-card:not(.tiny) .sc-mark .ico{width:clamp(12px,calc(var(--sc,100px) * 0.16),16px);height:clamp(12px,calc(var(--sc,100px) * 0.16),16px);}
+}
 .seating-card.tiny .sc-trend{gap:2px;margin-top:2px;}
 .seating-card.tiny .sc-trend .part-sign{min-width:14px;height:14px;padding:0 1px;font-size:10px;}
 /* Schüler-Fenster: Hinweis */
@@ -2381,18 +2400,28 @@ input, textarea, [contenteditable="true"]{-webkit-user-select:text;user-select:t
   .seating-class-subject{display:none;}
   .seating-class-pick{margin-right:0;}
 }
-/* Schmal (Handy, Split View): Werkzeuge in eine zweite Zeile */
+/* Schmal (Handy, Split View): ein Raster aus 8 gleich breiten Spalten, damit oben und unten alles bündig steht (BI2).
+   Zeile 1: Klasse (3) · Heute (2) · Datum (3). Zeile 2: ‹ › ↑ ↓ und die vier Werkzeuge, je eine Spalte.
+   Datumsleiste und Werkzeuge lösen sich dafür auf (display:contents), Trennstrich und Feder fallen weg. */
 @container seating (max-width: 620px){
-  .seating-header{height:auto;min-height:68px;padding-top:var(--space-2);padding-bottom:var(--space-2);}
-  .seating-toolbar{flex-wrap:wrap;row-gap:var(--space-2);}
+  .seating-header{height:auto;min-height:0;padding-top:var(--space-2);padding-bottom:var(--space-2);}
+  .seating-toolbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--space-2);align-items:center;}
+  .seating-date-nav,.seating-tools{display:contents;}
+  .seating-spring,.seating-day-sep,.seating-day-cls{display:none;}
+  .seating-class-pick{grid-column:1 / 4;grid-row:1;margin-right:0;}
   .seating-class-btn{font-size:20px;}
-  .seating-date-nav{margin-left:auto;gap:var(--space-1);}
-  .seating-today-btn{padding:0 var(--space-3);}
-  .seating-spring{display:none;}
-  .seating-tools{flex-basis:100%;justify-content:space-between;}
-  .seating-tool-btn{flex:1;width:auto;}
+  .seating-today-btn{grid-column:4 / 6;grid-row:1;min-width:0;padding:0;}
+  .seating-date-wrap{grid-column:6 / 9;grid-row:1;min-width:0;}
+  .seating-date-wrap .week-label{flex:1;min-width:0;padding:0 var(--space-1);overflow:hidden;text-overflow:ellipsis;}
+  #btn-seating-prev,#btn-seating-next,.seating-date-nav .seating-day-btn,.seating-tool-slot,.seating-tools > .seating-tool-btn{grid-row:2;width:auto;min-width:0;padding:0;}
+  .seating-tool-slot > .seating-tool-btn{width:100%;padding:0;}
+  /* Langer Name (fitSeatingHeader, wrap): Name über die ganze Breite, Heute und Datum je zur Hälfte, Knöpfe in Zeile 3 */
+  .seating-toolbar.wrap .seating-class-pick{grid-column:1 / -1;}
+  .seating-toolbar.wrap .seating-today-btn{grid-row:2;grid-column:1 / 5;}
+  .seating-toolbar.wrap .seating-date-wrap{grid-row:2;grid-column:5 / 9;}
+  .seating-toolbar.wrap #btn-seating-prev,.seating-toolbar.wrap #btn-seating-next,.seating-toolbar.wrap .seating-date-nav .seating-day-btn,
+  .seating-toolbar.wrap .seating-tool-slot,.seating-toolbar.wrap .seating-tools > .seating-tool-btn{grid-row:3;}
 }
-@container seating (max-width: 360px){.seating-today-btn{display:none;}}
 /* Langer Klassenname (AW1, fitSeatingHeader): zuerst die Wörter an den Werkzeugen weg, erst dann wird der Name gekürzt.
    Nur breit; schmal stehen die Werkzeuge ohnehin als Symbole in einer eigenen Zeile und ein langer Name bekommt seine eigene. */
 @container seating (min-width: 621px){
@@ -2452,6 +2481,11 @@ input, textarea, [contenteditable="true"]{-webkit-user-select:text;user-select:t
 @container seating (min-width: 521px) and (max-width: 700px){
   .seating-tools-bar:has(#btn-tool-redeem:not(.hidden)) .seating-tool{flex:1 1 0;flex-direction:column;gap:2px;padding:0 var(--space-1);font-size:12px;line-height:1.1;}
   .seating-tools-bar:has(#btn-tool-redeem:not(.hidden)) .seating-tool .ico{width:18px;height:18px;}
+}
+/* Handy: Timer, Stoppuhr, Zufall und Gruppen braucht es dort nicht, dort wird nur nachgeschaut (BI2, Entscheidung 30.11.).
+   Die Leiste fällt weg, das Raster bekommt ihren Platz. */
+@media (max-width: 600px){
+  #view-seating .seating-tools-bar{display:none;}
 }
 /* Ende Sitzplan neu (AH50) */
 

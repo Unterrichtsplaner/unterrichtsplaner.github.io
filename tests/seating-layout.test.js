@@ -62,10 +62,10 @@ describe('H13: Sitzplan passt auf schmale Bildschirme', () => {
     expect(css).not.toMatch(/\.seating-toolbar\s*\{[^}]*position:\s*absolute/);
   });
 
-  it('Handy: Werkzeuge in eigener Zeile', () => {
+  it('Handy: Werkzeuge in eigener Zeile (seit BI2 im selben 8-Spalten-Raster wie die Zeile darüber)', () => {
     const phone = containerBlock(620);
-    expect(phone).toMatch(/\.seating-toolbar\s*\{[^}]*flex-wrap:\s*wrap/);
-    expect(phone).toMatch(/\.seating-tools\s*\{[^}]*flex-basis:\s*100%/);
+    expect(phone).toMatch(/\.seating-toolbar\s*\{[^}]*display:grid/);
+    expect(phone).toMatch(/\.seating-tools > \.seating-tool-btn\{grid-row:2;/);
   });
 
   it('Knöpfe und Anzeigen bleiben erreichbar (IDs unverändert)', () => {

@@ -1049,7 +1049,10 @@ function renderSeatingPlan() {
   const SEATING_MIN_CELL = 60;
   if (cellSize < SEATING_MIN_CELL && maxCellH >= SEATING_MIN_CELL) cellSize = SEATING_MIN_CELL;
   const cellWidth = cellSize;
-  const cellHeight = cellSize;
+  // Handy hochkant (BI2): Dort ist die Breite der Engpass, unten blieb die halbe Fläche leer. Ist Höhe übrig, werden die
+  // Karten höher als breit (bis 1,6×): Platz für zwei Zeilen Namen und die Symbole. Breit und am iPad bleiben sie quadratisch.
+  const cellHeight = cellSize < 80 && maxCellH > cellSize ? Math.floor(Math.min(maxCellH, cellSize * 1.6)) : cellSize;
+  const isTall = cellHeight > cellSize * 1.15;
 
   const isCompact = cellSize < 100;
   const isTiny = cellSize < 64;   // Handy: Namen kürzen statt mitten im Wort trennen (BUGS H13)
@@ -1121,21 +1124,22 @@ function renderSeatingPlan() {
     card.dataset.gridX = gx;
     card.dataset.gridY = gy;
     
-    const maxCardSize = Math.min(cellWidth, cellHeight);
     const padding = cardGap;
-    const cardSize = maxCardSize - (padding * 2);
+    const cardSize = cellWidth - (padding * 2);          // Breite; quadratisch, außer auf dem Handy hochkant (isTall, BI2)
+    const cardHeight = cellHeight - (padding * 2);
 
     const centerX = offsetX + gx * cellWidth + rowShift(gy) + (cellWidth - cardSize) / 2;
-    const centerY = offsetY + gy * cellHeight + (cellHeight - cardSize) / 2;
+    const centerY = offsetY + gy * cellHeight + (cellHeight - cardHeight) / 2;
 
     card.style.left = centerX + 'px';
     card.style.top = centerY + 'px';
     card.style.width = cardSize + 'px';
-    card.style.height = cardSize + 'px';
-    card.style.setProperty('--sc', cardSize + 'px');   // Symbole in der Ecke wachsen und schrumpfen mit der Karte (AH57)
+    card.style.height = cardHeight + 'px';
+    card.style.setProperty('--sc', Math.min(cardSize, cardHeight) + 'px');   // Symbole in der Ecke wachsen und schrumpfen mit der Karte (AH57)
 
     if (isCompact) card.classList.add('compact');
     if (isTiny) card.classList.add('tiny');
+    if (isTall) card.classList.add('tall');
 
     let partHtml = '';
     if (participation && !seatingShowTrend) {   // mit Verlauf steht das Zeichen schon in der Mitte (BE16)
@@ -1206,17 +1210,17 @@ function renderSeatingPlan() {
 
     const tDesk = document.createElement('div');
     tDesk.className = 'teacher-desk';
-    const maxCardSize = Math.min(cellWidth, cellHeight);
     const padding = cardGap;
-    const cardSize = maxCardSize - (padding * 2);
+    const cardSize = cellWidth - (padding * 2);
+    const cardHeight = cellHeight - (padding * 2);
 
     const centerX = offsetX + tdX * cellWidth + rowShift(tdY) + (cellWidth * 2 - (cardSize * 2 + padding * 2)) / 2;
-    const centerY = offsetY + tdY * cellHeight + (cellHeight - cardSize) / 2;
+    const centerY = offsetY + tdY * cellHeight + (cellHeight - cardHeight) / 2;
 
     tDesk.style.left = centerX + 'px';
     tDesk.style.top = centerY + 'px';
     tDesk.style.width = (cardSize * 2 + padding * 2) + 'px';
-    tDesk.style.height = cardSize + 'px';
+    tDesk.style.height = cardHeight + 'px';
     tDesk.innerHTML = 'Lehrerpult';
 
     if (seatingEditMode) {
