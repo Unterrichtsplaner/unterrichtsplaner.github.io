@@ -30,9 +30,19 @@ describe('AH35: Eine Form. Abgerundete Rechtecke, keine Pillen und Kreise', () =
   // Rund bleiben nur Dinge, die keine Knöpfe sind: Punkte, Fortschrittsbalken, Rollbalken und der Schalter
   const ROUND_OK = /needs-attention::after|indicator-dot|toggle-slider|scrollbar-thumb|cockpit-progress|sc-mark|sa-dot|rank-chip|sync-wait::after|sync-alert::after/;   // sa-dot: Klassenfarbe als Punkt (AJ1); rank-chip: Rangfarbe als Punkt (09.11.); sync-…: Warnpunkt Sync-Stand (AN1); sc-trend i: Balken gibt es nicht mehr (AM2)
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Ausnahme BI6 (Wunsch 30.11.): die schwebende Menüleiste auf dem Handy ist eine Pille wie in iOS 26 – nur im Block bis 600 px
+  const PHONE_NAV = '@media (max-width: 600px){\n  :root{--nav-bottom:';
+  it('Handy-Menüleiste (BI6) ist die einzige Pille außerhalb der Ausnahmen, und nur bis 600 px', () => {
+    const i = plain.indexOf(PHONE_NAV);
+    expect(i).toBeGreaterThan(-1);
+    const block = plain.slice(i, plain.indexOf('\n}', i));
+    expect(block).toMatch(/#sidebar, #sidebar\.collapsed\{position:fixed;[^}]*border-radius:99px;/);
+  });
   it('style.css: keine Pille und kein Kreis außerhalb der Ausnahmen', () => {
     const bad = [];
-    for (const m of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const i = plain.indexOf(PHONE_NAV);
+    const rest = plain.slice(0, i) + plain.slice(plain.indexOf('\n}', i));
+    for (const m of rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (/border-radius:\s*(\d{2,}px|50%)/.test(m[2]) && !ROUND_OK.test(m[1])) bad.push(m[1].trim());
     }
     expect(bad).toEqual([]);

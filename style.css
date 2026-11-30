@@ -1121,6 +1121,20 @@ select option{background:var(--bg-secondary);}
   .nav-item span, #sidebar.collapsed .nav-item span { display: block; font-size: 10px; font-weight: 600; line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .nav-item span.nav-short { display: none; }   /* Kurzform wurde nur bei 6 Punkten gebraucht; seit AH21 sind es auf dem Handy 5 */
+/* Handy: Menüleiste schwebt wie in iOS 26 – abgerundete Glas-Pille über dem Inhalt (BI6, Wunsch 30.11.).
+   Bewusste Ausnahme von Regel 68 (Glas, Schatten) und Regel 86 (Pille), nur bis 600 px. Der Inhalt läuft beim Scrollen
+   darunter durch; damit am Ende nichts verdeckt bleibt, bekommen die scrollenden Bereiche unten --nav-space Platz. */
+@media (max-width: 600px){
+  :root{--nav-bottom:max(var(--space-2), calc(env(safe-area-inset-bottom) - var(--space-3)));--nav-space:calc(var(--nav-bottom) + 54px + var(--space-2));}
+  #sidebar, #sidebar.collapsed{position:fixed;left:var(--space-3);right:var(--space-3);bottom:var(--nav-bottom);width:auto;height:auto;padding:var(--space-1);gap:0;border:1px solid color-mix(in srgb, var(--border) 70%, transparent);border-radius:99px;background:color-mix(in srgb, var(--bg-secondary) 70%, transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 8px 28px rgba(0,0,0,0.14), 0 1px 3px rgba(0,0,0,0.08);z-index:500;}
+  #sidebar .nav-items{gap:0;}
+  #sidebar .nav-item, #sidebar.collapsed .nav-item{border-radius:99px;padding:var(--space-1) 0;min-height:44px;}
+  #sidebar .nav-item.active{background:color-mix(in srgb, var(--text-primary) 9%, transparent);box-shadow:none;}
+  /* Platz unter dem Inhalt, damit das Letzte über die Leiste gescrollt werden kann */
+  #main-content .dashboard-scroll, #main-content .timetable-grid-wrapper, #main-content #subject-groups-container,
+  #main-content .students-list, #main-content #overview-content, #main-content #seating-canvas-wrapper{padding-bottom:var(--nav-space);}
+  #main-content .timetable-grid-wrapper{padding-bottom:calc(var(--nav-space) - var(--space-2));}   /* Regel 61: jeder Pixel zählt, die Leiste ist ohnehin durchsichtig */
+}
 #students-container { container-type: inline-size; }
 /* Schmal: Zahlen mit eigener Bezeichnung statt Kopfzeile. Noten verborgen (Normalfall): nur „Fehlt“, das passt neben den
    Namen – eine Zeile je Kind (BI5, vorher ~105 px hoch, nur 4 Kinder im Bild). Noten aufgedeckt (Mitarbeit + Schnitt):
