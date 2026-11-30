@@ -660,14 +660,23 @@ function renderGradeRoundBar() {
   if (!gradeRound) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
   const type = quickGradeType(gradeRound.groupId);
   const n = gradeRound.count;
+  // BJ1: bei „Sonstiges“ ein Namensfeld; der Name gilt für alle Noten der Runde (eine Spalte, Regel 33), nie in db
+  const named = type === 'sonstig';
+  if (named) fillGradeTitleList(gradeRound.groupId);
   bar.innerHTML = `<span class="grade-round-title">${icon('grades')}<span class="grade-round-label">Noten geben</span></span>
     <select class="form-input grade-round-type" aria-label="Art der Note">${QUICK_GRADE_TYPES.map(([k, label]) =>
       `<option value="${k}"${k === type ? ' selected' : ''}>${label}</option>`).join('')}</select>
+    ${named ? `<input type="text" class="entry-input grade-round-name" placeholder="Name, z. B. Vokabeltest" aria-label="Name der Leistung" list="gf-column-titles" value="${escHtml(gradeRound.name || '')}">` : ''}
     <span class="grade-round-count">${n === 1 ? '1 Note' : n + ' Noten'}</span>
     <span class="grade-round-hint">Schüler antippen, dann die Note</span>
     <button type="button" class="btn-secondary grade-round-done">Fertig</button>`;
   bar.classList.remove('hidden');
-  bar.querySelector('select').addEventListener('change', e => rememberQuickGradeType(gradeRound.groupId, e.target.value));
+  bar.querySelector('select').addEventListener('change', e => {
+    rememberQuickGradeType(gradeRound.groupId, e.target.value);
+    renderGradeRoundBar();   // Namensfeld ein- oder ausblenden
+    if (e.target.value === 'sonstig') { try { document.querySelector('#grade-round-bar .grade-round-name')?.focus(); } catch (err) { /* egal */ } }
+  });
+  bar.querySelector('.grade-round-name')?.addEventListener('input', e => { if (gradeRound) gradeRound.name = e.target.value; });
   bar.querySelector('.grade-round-done').addEventListener('click', endGradeRound);
 }
 function closeGradeRoundPad() { document.getElementById('grade-round-pop')?.remove(); }
@@ -704,7 +713,8 @@ function giveRoundGrade(studentId, val) {
   const parsed = parseGradeInput(val, gradeScale(groupId));
   if (!parsed) return;
   const type = document.querySelector('#grade-round-bar select')?.value || quickGradeType(groupId);
-  const entry = { type, value: parsed.value, date: currentSeatingDateStr || profileDefaultDate(), note: '' };
+  const note = type === 'sonstig' ? String(round.name || '').trim() : '';   // BJ1
+  const entry = { type, value: parsed.value, date: currentSeatingDateStr || profileDefaultDate(), note };
   if (!Array.isArray(s.grades)) s.grades = [];
   s.grades.push(entry);
   round.done.add(studentId);
@@ -715,7 +725,7 @@ function giveRoundGrade(studentId, val) {
   renderGradeRoundBar();
   refreshGradeViews(s, groupId);
   const typeName = (QUICK_GRADE_TYPES.find(([k]) => k === type) || [])[1] || gradeTypeName(type);
-  showUndoToast(`${studentListName(s)}: ${gradeText(entry.value)} (${typeName})`, () => {
+  showUndoToast(`${studentListName(s)}: ${gradeText(entry.value)} (${entry.note || typeName})`, () => {
     // Inzwischen ersetzte DB (Abgleich): Das Objekt gehört zum alten Stand, ein Löschen dort täte nichts (Regel 32)
     const i = (db.students[groupId] || []).includes(s) ? (s.grades || []).indexOf(entry) : -1;
     if (i === -1) { showToast('Nicht mehr möglich: Die Daten wurden inzwischen ersetzt', 'error'); return; }

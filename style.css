@@ -1312,6 +1312,7 @@ button.date-chip{font-family:inherit;padding:0;}
 .grade-round-title{display:flex;align-items:center;gap:var(--space-1);font-size:14px;font-weight:600;color:var(--text-primary);}
 .grade-round-title .ico{width:16px;height:16px;}
 .grade-round-type{width:auto;min-height:36px;padding:var(--space-1) var(--space-6) var(--space-1) var(--space-3);font-size:14px;}
+.grade-round-name{flex:1 1 160px;min-width:0;width:auto;}   /* BJ1: Name bei „Sonstiges“ */
 .grade-round-count{font-size:14px;color:var(--text-secondary);font-variant-numeric:tabular-nums;}
 .grade-round-hint{flex:1;font-size:13px;color:var(--text-muted);}
 .grade-round-done{min-height:36px;margin-left:auto;}
@@ -1324,6 +1325,8 @@ button.date-chip{font-family:inherit;padding:0;}
   .grade-round-bar{margin:var(--space-2) var(--space-3) 0;gap:var(--space-2);padding:var(--space-1) var(--space-2) var(--space-1) var(--space-3);flex-wrap:nowrap;}
   .grade-round-hint,.grade-round-label{display:none;}
   .grade-round-type{min-width:0;flex:1;}
+  .grade-round-bar:has(.grade-round-name){flex-wrap:wrap;}
+  .grade-round-name{order:10;flex:1 1 100%;}   /* Handy: Name in eigener Zeile unter der Leiste */
 }
 .sw-hint small{display:flex;align-items:center;gap:var(--space-1);font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:2px;white-space:normal;}
 .sw-hint.is-important{border-color:color-mix(in srgb, var(--danger) 45%, transparent);}
@@ -2076,7 +2079,7 @@ textarea.form-input,.notes-textarea{min-height:calc(var(--control-h) * 2.5);}
 .sw-chips{display:flex;flex-wrap:wrap;gap:var(--space-2);}
 .sw-chips button{padding:0 var(--space-3);}
 .sw-chips button.on{background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-secondary);font-weight:600;}
-.sw-grade-title{width:100%;}
+.sw-grade-title{width:100%;flex:0 0 auto;}   /* sonst 200 px hoch: .entry-input hat flex-basis 200px, die Tafel ist eine Spalte (BJ1) */
 .sw-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2);}
 .sw-grid.is-points{grid-template-columns:repeat(8,minmax(0,1fr));}
 .sw-grid button{min-height:44px;padding:0;font-size:14px;color:var(--text-secondary);font-variant-numeric:tabular-nums;}

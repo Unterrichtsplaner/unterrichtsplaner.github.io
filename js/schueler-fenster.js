@@ -843,6 +843,7 @@ function toggleSeatingStudentMore() {
 // ─── Note schnell geben (AH28) ───────────────────────────────────────────────
 // Schüler antippen → „Note geben“ → Zahl antippen = gespeichert. Art als Chips (je Klasse auf dem Gerät gemerkt, nie in
 // db), Titel nur wahlweise und nur für diese eine Note. Datum = Tag des Fensters. Rückgängig im Hinweis (Regel 45).
+// „Sonstiges“ öffnet gleich das Namensfeld (BJ1): Wer auf den Chip tippt, will die Leistung meist benennen.
 const QUICK_GRADE_TYPES = [['muendlich', 'Mündlich'], ['test', 'Test'], ['mitarbeit', 'Mitarbeit'], ['projekt', 'Referat'], ['sonstig', 'Sonstiges']];
 const QUICK_GRADE_KEY = 'quick_grade_type';
 function quickGradeType(groupId) {
@@ -872,16 +873,17 @@ function quickGradePadHTML(groupId, withTitle) {
   return `<div id="sw-grade-pad" class="sw-pad">
     <div class="sw-chips" role="group" aria-label="Art der Note">${QUICK_GRADE_TYPES.map(([k, label]) =>
       `<button type="button" data-type="${k}" class="${k === type ? 'on' : ''}" aria-pressed="${k === type}">${label}</button>`).join('')}</div>
-    ${withTitle ? '<input type="text" id="sw-grade-title" class="entry-input sw-grade-title" placeholder="Titel, z. B. Vokabeltest" aria-label="Titel der Note" list="gf-column-titles" />' : ''}
+    ${withTitle ? '<input type="text" id="sw-grade-title" class="entry-input sw-grade-title" placeholder="Name, z. B. Vokabeltest" aria-label="Name der Leistung" list="gf-column-titles" />' : ''}
     <div class="sw-grid${scale.higherIsBetter ? ' is-points' : ''}" role="group" aria-label="Note antippen = speichern">${vals.map(v =>
       `<button type="button" data-val="${escHtml(v.val)}" class="${v.main ? 'is-main' : ''}" aria-label="Note ${escHtml(v.label)}">${escHtml(v.label)}</button>`).join('')}</div>
     <div class="sw-pad-foot">${withTitle ? '' : '<button type="button" id="sw-grade-title-btn" class="btn-secondary sw-pad-title">+ Titel</button>'}<span>Antippen = gespeichert</span><button type="button" class="btn-secondary sw-pad-cancel">Abbrechen</button></div>
   </div>`;
 }
-function openSeatingGradePad(withTitle = false) {
+function openSeatingGradePad(withTitle = false, focusTitle = withTitle) {
   const ctx = window.currentSeatingStudent;
   const box = document.getElementById('sw-grade-slot');
   if (!ctx || !box) return;
+  if (quickGradeType(ctx.groupId) === 'sonstig') withTitle = true;   // BJ1: bei „Sonstiges“ steht das Namensfeld gleich da
   if (withTitle) fillGradeTitleList(ctx.groupId);   // AR10
   const title = document.getElementById('sw-grade-title');
   const keepTitle = title ? title.value : '';
@@ -889,9 +891,16 @@ function openSeatingGradePad(withTitle = false) {
   box.hidden = false;
   document.getElementById('sw-grade-btn').setAttribute('aria-expanded', 'true');
   const pad = box.querySelector('#sw-grade-pad');
-  if (withTitle) { const t = pad.querySelector('#sw-grade-title'); t.value = keepTitle; try { t.focus(); } catch (e) { /* egal */ } }
+  if (withTitle) {
+    const t = pad.querySelector('#sw-grade-title');
+    t.value = keepTitle;
+    // Cursor nur, wenn man das Feld selbst geöffnet hat: sonst ginge bei „Sonstiges“ vor jeder schnellen Note die Tastatur auf
+    if (focusTitle) { try { t.focus(); } catch (e) { /* egal */ } }
+  }
   pad.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => {
     rememberQuickGradeType(ctx.groupId, b.dataset.type);
+    // BJ1: „Sonstiges“ ohne Namensfeld → Feld aufmachen (zeichnet die Tafel neu, die Wahl ist schon gemerkt)
+    if (b.dataset.type === 'sonstig' && !pad.querySelector('#sw-grade-title')) { openSeatingGradePad(true); return; }
     pad.querySelectorAll('[data-type]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
   }));
   pad.querySelector('#sw-grade-title-btn')?.addEventListener('click', () => openSeatingGradePad(true));
