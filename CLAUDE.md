@@ -43,6 +43,7 @@ Die App selbst steht seit Y12 (12.11.2026) in `js/`, aufgeteilt nach Bereichen (
 | `js/planung.js` | Unterrichtsplanung (`planAssignments`), Thema der Stunde (`commitLessonTopic`) |
 | `js/klassen.js` | Klassenübersicht, Schülerliste, Klassennotizen, „auffällig“ (`collectWarnings`), Fehl-Hinweise, Geburtstage, `refreshStudentViews` |
 | `js/noten.js` | Halbjahre, Schnitte (`calculateStudentAverage`), Notenskala, Tabellen der Klassenansicht, Spalten, Notenformular, Mitarbeit (`PART_LEVELS`) |
+| `js/leistung.js` | Leistungsseite (eine Notenspalte, `openGradeColumn`), Noten übertragen abhaken (`gradeSent`, `markGradeColumnSent`), „Noch übertragen“ im Dashboard, `newGrade` (BK) |
 | `js/schueler-fenster.js` | Schüler-Fenster (`openSeatingStudentModal`), Schülerzentrale, schnelle Note, Profil-Listen |
 | `js/sitzplan.js` | Sitzplan, Leiste (Cockpit), Notenrunde, Zufall/Gruppen, Timer |
 | `js/dashboard.js` | Dashboard, Merkzettel, Schnellsuche |
@@ -90,7 +91,8 @@ db = {
              seatingDays? /*{ 'YYYY-MM-DD': { seatingCols, seatingRows, teacherDeskX, teacherDeskY, seatingStagger?, seats: { <studentId>: { x, y } } } } Sitzplan nur für einen Tag, nach 7 Tagen gelöscht (BE14)*/,
              gradeEvents, attendanceEvents, participationEvents, homeworkEvents }],
   students: { '<groupId>': [{ id, firstName, lastName, notes /*Hinweis, im Sitzplan als Symbol (AD2)*/, importantNote? /*wichtiger Hinweis, rotes Symbol (AD17)*/, birthday? /*YYYY-MM-DD (AD6)*/,
-             grades: [{ type, value /*String! '2.0', '2-' (Tendenz), '+' (zählt nicht)*/, date, note, redeemRef? /*id der Einlösung im Plus-Konto (BC8)*/ }],
+             grades: [{ type, value /*String! '2.0', '2-' (Tendenz), '+' (zählt nicht)*/, date, note, redeemRef? /*id der Einlösung im Plus-Konto (BC8)*/,
+                       added? /*YYYY-MM-DD eingetragen (BK5), fehlt bei Altdaten*/, sent? /*{ on, value } in den Schulmanager übertragen (BK2)*/ }],
              attendance: [{ id?, date, type, note }],
              participation: [{ id?, date, value /*'excellent'|'positive'|'neutral'|'negative' = ++ + − −− (AH52)*/, label? }],
              homework: [{ id, date, note }],
@@ -285,6 +287,8 @@ Datumswerte sind Strings `YYYY-MM-DD` in **lokaler** Zeit (`formatDate()`). Nie 
 105. **Plusse in eine 1 umwandeln nur über `convertPlusGrade`** (BE17): Angebot aus `plusGradeOffer(g)` (die 1 aus dem Laden der Klasse; Preis der Startwerte = `plusGradePrice()`, Einstellung `settings.plusGradePrice`, fehlt = aus), eingetragen über `applyRedemption` wie im Laden – auch in Klassen ohne Schülerapp, damit das Konto beim späteren Einschalten stimmt. Eine eingelöste 1 mit `linked` zählt nur, solange ihre Note (`redeemRef`) existiert: Wer Einlösungen zählt oder anzeigt, filtert mit `redemptionActive(s, r)` (wie `studentAccount`). Der Hinweis „Genug Plusse“ im Dashboard (`plusGradeDue`) nennt nie den Kontostand (Regel 78) und lässt Klassen mit eingeschaltetem Laden aus; der Knopf im Schüler-Fenster steht bei der Mitarbeit und ist damit erst nach „Anzeigen“ zu sehen.
 
 106. **Eine Stunde = ein Fenster** (BF2, BF3): Wer eine Stunde öffnet (Stundenplan, Dashboard, Sitzplan-Leiste, Klasse), ruft `openLessonDetail`; kein eigenes kleines Fenster für einen Teil der Stunde (die Fenster „Thema“ und „Heute“ waren „useless“ und fielen weg). Was nur in einer Ansicht wichtig ist, wird eine Karte im Stunden-Fenster (Regel 87) bzw. bleibt aus dem Sitzplan verborgen (`fromSeating`, Regel 71/73). Die Karte „Wer fehlt“ zeigt heute und künftig auch, wer letzte Stunde gefehlt hat (Stoff nachholen), und Geburtstage, nur Namen (`fillLessonAbsent`). Blättern ‹ › nur über `lessonNeighbor` (`relatedSlots`, ohne Ausfall, auch am selben Tag) und `stepLessonDetail` (übernimmt Eingetipptes wie Schließen, `storeLessonForm`; das Fenster bleibt offen, aus dem Sitzplan bleibt Privates verborgen). Im Kopf schrumpft nur der Name, nie die Blätter-Knöpfe (Regel 101). Der Name ist der Weg zur Klasse (Klasse → Planung → Stunden, BF4); wer Stunden oder Stundendaten ändert, zeichnet über `renderScheduleViews` auch diesen Reiter neu (`planTabShown`).
+
+107. **Neue Noten nur über `newGrade({...})` anlegen** (merkt sich den Eintragetag `added`, BK5); wer eine Note bearbeitet, behält ihre übrigen Angaben (`{ ...alt, ...neu }`, nie ein neues Objekt nur aus den Formularfeldern, sonst gehen `added`, `sent` und `redeemRef` verloren). **Übertragen (BK)** nur über `gradeSent`/`gradeOpen`: Eine Note gilt als übertragen, solange `sent.value === value`; wer den Wert ändert, macht sie damit von selbst wieder offen, ohne etwas zurückzusetzen. Nur Noten mit Zahl zählen (`gradeTransferable`). Alles dazu nur bei `gradeTransferOn()` (Schalter, Standard aus, andere Lehrkräfte sehen nichts davon). Die Leistungsseite (`openGradeColumn`) zeigt Noten nur nach „Anzeigen“, außer sie kommt aus der aufgedeckten Klassenansicht (Regel 16); das Dashboard nennt nur Leistung, Klasse und Namen, nie Noten (Regel 78).
 
 ## Arbeitsablauf
 

@@ -61,7 +61,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=611" />
+  <link rel="stylesheet" href="style.css?v=616" />
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -698,6 +698,28 @@
   </div>
 </div>
 
+<!-- Leistungsseite (BK1): eine Notenspalte auf einer Seite, Übertragen abhaken (BK2). Vor dem Notenformular, damit es darüber liegt -->
+<div id="modal-grade-column" class="modal-overlay hidden" onclick="closeModalOnOverlay(event,'modal-grade-column')">
+  <div class="modal modal-small" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="gc-head">
+        <h2 id="gc-title">Leistung</h2>
+        <div id="gc-sub" class="gc-sub"></div>
+      </div>
+      <button class="modal-close" aria-label="Schließen" onclick="closeModal('modal-grade-column')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="gc-summary" class="gc-summary"></div>
+      <div id="gc-list" class="gc-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="gc-btn-edit" class="btn-secondary footer-left hidden" onclick="editGradeColumnFromPage()">Spalte bearbeiten</button>
+      <button class="btn-secondary" onclick="closeModal('modal-grade-column')">Schließen</button>
+      <button id="gc-btn-all" class="btn-primary hidden" onclick="markGradeColumnSent()">Alle als übertragen markieren</button>
+    </div>
+  </div>
+</div>
+
 <!-- Add / Edit Grade Form Modal -->
 <div id="modal-grade-form" class="modal-overlay hidden" onclick="closeModalOnOverlay(event,'modal-grade-form')">
   <div class="modal modal-small" onclick="event.stopPropagation()">
@@ -994,6 +1016,13 @@
             <input type="number" id="settings-plus-grade" class="form-input" min="0" max="99" placeholder="z.B. 6" />
           </div>
         </div>
+      </div>
+</section>
+<section class="set-card">
+<div class="settings-section">
+        <h3>Noten übertragen</h3>
+        <label class="print-check" for="settings-grade-transfer"><input type="checkbox" id="settings-grade-transfer" /> Abhaken, welche Noten schon im Schulmanager stehen</label>
+        <p class="field-hint-muted">Tippe in der Notentabelle auf eine Spalte: Dort siehst du alle Noten der Leistung und hakst sie nach dem Übertragen mit einem Tipp ab. Was noch fehlt, steht im Dashboard. Wird eine übertragene Note geändert, ist sie wieder offen.</p>
       </div>
 </section>
       </div>
@@ -1967,31 +1996,32 @@
   </div>
 
   <script src="lib/crypto-js.min.js"></script>
-  <script src="crypto-helper.js?v=611"></script>
+  <script src="crypto-helper.js?v=616"></script>
   <script src="lib/firebase-app-compat.js"></script>
   <script src="lib/firebase-auth-compat.js"></script>
   <script src="lib/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=611"></script>
-  <script src="sync-manager.js?v=611"></script>
-  <script src="sync-merge.js?v=611"></script>
+  <script src="firebase-config.js?v=616"></script>
+  <script src="sync-manager.js?v=616"></script>
+  <script src="sync-merge.js?v=616"></script>
   <script src="lib/qrcode.js"></script>
-  <script src="student-share.js?v=611"></script>
-  <script src="js/grundlagen.js?v=611"></script>
-  <script src="js/termine.js?v=611"></script>
-  <script src="js/stundenplan.js?v=611"></script>
-  <script src="js/stunde.js?v=611"></script>
-  <script src="js/planung.js?v=611"></script>
-  <script src="js/klassen.js?v=611"></script>
-  <script src="js/noten.js?v=611"></script>
-  <script src="js/schueler-fenster.js?v=611"></script>
-  <script src="js/sitzplan.js?v=611"></script>
-  <script src="js/dashboard.js?v=611"></script>
-  <script src="js/einstellungen.js?v=611"></script>
-  <script src="js/bericht.js?v=611"></script>
-  <script src="js/sync.js?v=611"></script>
-  <script src="js/schuelerapp-planer.js?v=611"></script>
-  <script src="js/scanner.js?v=611"></script>
-  <script src="js/schuelerapp-hub.js?v=611"></script>
-  <script src="js/start.js?v=611"></script>
+  <script src="student-share.js?v=616"></script>
+  <script src="js/grundlagen.js?v=616"></script>
+  <script src="js/termine.js?v=616"></script>
+  <script src="js/stundenplan.js?v=616"></script>
+  <script src="js/stunde.js?v=616"></script>
+  <script src="js/planung.js?v=616"></script>
+  <script src="js/klassen.js?v=616"></script>
+  <script src="js/noten.js?v=616"></script>
+  <script src="js/leistung.js?v=616"></script>
+  <script src="js/schueler-fenster.js?v=616"></script>
+  <script src="js/sitzplan.js?v=616"></script>
+  <script src="js/dashboard.js?v=616"></script>
+  <script src="js/einstellungen.js?v=616"></script>
+  <script src="js/bericht.js?v=616"></script>
+  <script src="js/sync.js?v=616"></script>
+  <script src="js/schuelerapp-planer.js?v=616"></script>
+  <script src="js/scanner.js?v=616"></script>
+  <script src="js/schuelerapp-hub.js?v=616"></script>
+  <script src="js/start.js?v=616"></script>
 </body>
 </html>

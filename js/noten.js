@@ -329,12 +329,16 @@ function renderOverviewTable() {
 
     html += '<th class="ov-sum-col">Ø</th>';
     const weight = getSchularbeitWeight(group);
+    const transferOn = gradeTransferOn();
     gradeEvents.forEach(ev => {
       const type = ev.type || 'test';
       const weighted = gradeCategory(type) === 'schularbeit';
       const typeTitle = weighted ? `${gradeTypeName(type)}: zählt ${weight} % der Note` : `${gradeTypeName(type)}: Sonstige, zählt ${100 - weight} % der Note`;
-      html += `<th${overviewTodayClass(ev.date)} style="cursor:pointer;" title="Klicken zum Bearbeiten" onclick="openEditColumnModal(${jsArg(ev.date)}, ${jsArg(ev.label)}, ${jsArg(type)}, ${ev.nth})">`
-        + overviewColHead(ev.date, ev.label || gradeTypeName(type), `<span class="col-type${weighted ? ' weighted' : ''}" title="${escHtml(typeTitle)}">${escHtml(gradeTypeShort(type))}</span>`) + '</th>';
+      // Antippen öffnet die Leistungsseite (BK1); offene Noten zum Übertragen als Zahl im Kopf (BK2)
+      const openCount = transferOn ? sortedStudents.filter(s => gradeOpen(findColumnGrade(s, ev))).length : 0;
+      const openTag = openCount ? `<span class="col-open" title="${openCount === 1 ? '1 Note' : openCount + ' Noten'} noch nicht übertragen">${openCount}</span>` : '';
+      html += `<th${overviewTodayClass(ev.date)} style="cursor:pointer;" title="Antippen: alle Noten dieser Leistung" onclick="openGradeColumnFromTable(${jsArg(ev.date)}, ${jsArg(ev.label)}, ${jsArg(type)}, ${ev.nth})">`
+        + overviewColHead(ev.date, ev.label || gradeTypeName(type), `<span class="col-type${weighted ? ' weighted' : ''}" title="${escHtml(typeTitle)}">${escHtml(gradeTypeShort(type))}</span>${openTag}`) + '</th>';
     });
     html += '</tr></thead><tbody>';
 
@@ -352,7 +356,8 @@ function renderOverviewTable() {
         const val = grade ? grade.value : '';
         const num = val ? gradeNumber(val) : NaN;
         const weak = !isNaN(num) && gradeIsWeak(num, scale);
-        html += `<td class="ov-grade-cell${weak ? ' ov-grade-weak' : ''}"><input type="text" enterkeyhint="next" class="form-input ov-grade-input" style="font-weight:${weak ? 700 : 600}; color:${val ? gradeInk(num, scale) : 'inherit'}" value="${escHtml(gradeText(val))}" placeholder="–" onchange="updateInlineGrade(${jsArg(s.id)}, ${jsArg(ev.date)}, ${jsArg(ev.label)}, this.value, ${jsArg(ev.type)}, ${ev.nth})" /></td>`;
+        const open = transferOn && gradeOpen(grade);   // noch nicht übertragen: kleiner Punkt (BK2)
+        html += `<td class="ov-grade-cell${weak ? ' ov-grade-weak' : ''}${open ? ' ov-grade-open' : ''}"${open ? ' title="Noch nicht übertragen"' : ''}><input type="text" enterkeyhint="next" class="form-input ov-grade-input" style="font-weight:${weak ? 700 : 600}; color:${val ? gradeInk(num, scale) : 'inherit'}" value="${escHtml(gradeText(val))}" placeholder="–" onchange="updateInlineGrade(${jsArg(s.id)}, ${jsArg(ev.date)}, ${jsArg(ev.label)}, this.value, ${jsArg(ev.type)}, ${ev.nth})" /></td>`;
       });
       html += `</tr>`;
     });
@@ -481,7 +486,8 @@ function renderOverviewTable() {
   html += '</tbody></table></div>';
   // Erklärzeile auf jedem Reiter, damit die Tabelle überall an derselben Stelle beginnt (AH40)
   const legend = {
-    grades: '<span>Antippen zum Eintragen</span><span>Ø = Schnitt mit Gewichtung</span>',
+    grades: '<span>Antippen zum Eintragen</span><span>Ø = Schnitt mit Gewichtung</span>'
+      + (gradeTransferOn() ? '<span><span class="ov-open-dot"></span>noch nicht übertragen</span>' : ''),   // BK2
     participation: `<span class="ov-hint-wide">Antippen wählt:</span>${PART_LEVELS.map(l => `<span>${partSignHTML(l.value)} ${l.word}</span>`).join('')}`,
     attendance: '<span class="ov-hint-wide">Antippen schaltet weiter:</span><span class="ov-hint-wide">leer = da</span><span><b>F</b> fehlt</span><span><b>E</b> entschuldigt</span><span><b>Z</b> zu spät</span>',
     homework: '<span>Antippen: <b>X</b> = Hausaufgabe vergessen</span>',
@@ -576,7 +582,7 @@ function updateInlineGrade(studentId, date, label, value, type = 'test', nth = 0
     if (grade) {
       grade.value = finalValue; // Typ gehört zur Spalte und bleibt (BUGS K4)
     } else {
-      s.grades.push({ type: type, value: finalValue, date: date, note: label });
+      s.grades.push(newGrade({ type: type, value: finalValue, date: date, note: label }));   // Eintragetag (BK5)
     }
   }
   saveDB();
@@ -1001,7 +1007,7 @@ function fillGradeTitleList(groupId) {
   titles.delete('');
   document.getElementById('gf-column-titles').innerHTML = [...titles].sort().map(t => `<option value="${escHtml(t)}"></option>`).join('');
 }
-function openGradeForm(studentId, groupId, gradeIdx, defaultDateStr = '', defaultLabel = '') {
+function openGradeForm(studentId, groupId, gradeIdx, defaultDateStr = '', defaultLabel = '', defaultType = 'test') {
   const s = db.students[groupId]?.find(x => x.id === studentId);
   if (!s) return;
   // Referenz statt Index merken: der Index kann sich verschieben, solange das Formular offen ist
@@ -1034,7 +1040,7 @@ function openGradeForm(studentId, groupId, gradeIdx, defaultDateStr = '', defaul
     btnDelete.style.display = 'block';
   } else {
     document.getElementById('grade-form-title').textContent = 'Neue Note';
-    setGradeTypeSelect(document.getElementById('gf-type'), 'test');
+    setGradeTypeSelect(document.getElementById('gf-type'), defaultType || 'test');   // Leistungsseite: Art der Spalte (BK1)
     document.getElementById('gf-value').value = '';
     document.getElementById('gf-date').value = defaultDateStr || formatDate(new Date());
     document.getElementById('gf-label').value = defaultLabel || '';
@@ -1100,10 +1106,12 @@ function saveGradeFromForm() {
   // Note ohne Titel bleibt ohne Titel: sonst wandert sie in der Tabelle in eine andere Spalte (Titel '' statt Typ)
   if (isEdit && !label && s.grades[idx].note === undefined) delete entry.note;
   if (isEdit) {
-    s.grades[idx] = entry;
+    // Übrige Angaben der Note bleiben: Eintragetag, Übertragen-Merker (BK), Verbindung zum Plus-Konto (redeemRef, BC8)
+    s.grades[idx] = { ...s.grades[idx], ...entry };
+    if (!('note' in entry)) delete s.grades[idx].note;
     showToast('Note aktualisiert');
   } else {
-    s.grades.push(entry);
+    s.grades.push(newGrade(entry));
     showToast('Note hinzugefügt');
   }
 

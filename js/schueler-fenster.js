@@ -945,7 +945,7 @@ function giveQuickGrade(val) {
   if (!parsed) return;
   const type = document.querySelector('#sw-grade-pad .sw-chips .on')?.dataset.type || quickGradeType(groupId);
   const titleEl = document.getElementById('sw-grade-title');
-  const entry = { type, value: parsed.value, date: dateStr || profileDefaultDate(), note: titleEl ? titleEl.value.trim() : '' };
+  const entry = newGrade({ type, value: parsed.value, date: dateStr || profileDefaultDate(), note: titleEl ? titleEl.value.trim() : '' });   // BK5
   if (!Array.isArray(s.grades)) s.grades = [];
   s.grades.push(entry);
   saveDB();

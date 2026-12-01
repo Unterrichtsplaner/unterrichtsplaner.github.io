@@ -170,7 +170,8 @@ const MERGE_SPEC = {
               // Eingelöste Note aus dem Plus-Konto: über ihre Einlösung (BC8), zwei am selben Tag sind zwei Noten
               list: g => (g.redeemRef ? `r|${g.redeemRef}` : `${g.date || ''}|${g.type || ''}|${g.note || ''}`), ignore: ['id', 'redeemRef'], onDelete: 'ask', keepBoth: g => !g.note,   // ohne Titel gibt es mehrere am Tag; mit Titel ist es eine Spalte, also ein echter Widerspruch
               what: g => `${g.note || 'Note'}${g.date ? ` (${mergeShortDate(g.date)})` : ''}`,
-              item: { fields: { value: { atomic: 'ask', show: v => mergeShow(v).replace('.', ',') } } },
+              // Eintragetag und Übertragen-Merker (BK): keine Frage wert, nur eine Seite ändert sie
+              item: { fields: { value: { atomic: 'ask', show: v => mergeShow(v).replace('.', ',') }, added: MERGE_LOCAL, sent: MERGE_LOCAL } },
             },
             attendance: {
               list: a => (MERGE_DAY_TYPES.includes(a.type) ? `tag|${a.date || ''}` : `${a.type || ''}|${a.date || ''}`), ignore: ['id'], onDelete: 'ask',

@@ -341,6 +341,7 @@ function replaceDB(newDB) {
   renderSubjectGroups();
   resetViewSelection();
   renderNav();   // Reihenfolge und Schnellzugriff aus dem neuen Stand (AH48)
+  refreshGradeColumn();   // offene Leistungsseite mit dem neuen Stand (BK1)
   if (typeof updateSyncUI === 'function') updateSyncUI();
 }
 

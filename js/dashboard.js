@@ -442,10 +442,11 @@ function renderDashboard() {
   // Zwei Spalten (AH41): links der Tag und „Auffällig“, rechts „Als Nächstes“ und Merkzettel
   const coming = renderDashboardNext();
   container.innerHTML = safetyNoteHTML()
-    + `<div class="dash-grid"><div class="dash-col dash-col-left">${renderDashboardToday()}${renderDashboardWarnings()}${renderDashboardPlusGrades()}</div>`
+    + `<div class="dash-grid"><div class="dash-col dash-col-left">${renderDashboardToday()}${renderDashboardWarnings()}${renderDashboardPlusGrades()}${renderDashboardTransfer()}</div>`
     + `<div class="dash-col dash-col-right">${coming}<div id="dash-todos-slot"></div></div></div>`;
   wireSafetyNote(container);
   wireDashboardPlusGrades(container);   // BE17
+  wireDashboardTransfer(container);   // BK3
   const todosSlot = document.getElementById('dash-todos-slot');
   fillDashboardTodos(todosSlot);   // Merkzettel (AH18)
   container.querySelector('.dash-grid').classList.toggle('dash-grid-single', !coming && !todosSlot.children.length);   // keine leere Hälfte

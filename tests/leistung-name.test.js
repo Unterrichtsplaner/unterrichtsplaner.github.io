@@ -45,7 +45,7 @@ describe('BJ1: Schnellauswahl im Schüler-Fenster', () => {
     expect(chip('sonstig').classList.contains('on')).toBe(true);
     t.value = 'Vokabeltest';
     app('giveQuickGrade("2")');
-    expect(stu('a').grades).toEqual([{ type: 'sonstig', value: '2.0', date: MON, note: 'Vokabeltest' }]);
+    expect(stu('a').grades).toEqual([{ type: 'sonstig', value: '2.0', date: MON, note: 'Vokabeltest', added: MON }]);   // added: Eintragetag (BK5)
     expect(toast()).toMatch(/Anna X: 2,0 \(Vokabeltest\)/);
   });
   it('leer gelassen heißt die Note wie bisher „Sonstiges“', () => {

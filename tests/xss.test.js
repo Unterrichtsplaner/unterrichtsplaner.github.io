@@ -227,6 +227,17 @@ describe('Ansichten mit präparierten Daten', () => {
       app('closeModal("modal-search")');
     },
     einstellungen: () => app('openSettings()'),
+    // BK: Leistungsseite (Name, Note, Titel, „nachgetragen“) und „Noch übertragen“ im Dashboard
+    'leistungsseite + noch übertragen': () => {
+      app(`db.settings.gradeTransfer = true; db.students[${G}][0].grades.push({ type: "test", value: "3.0", date: "2026-09-01", note: ${JSON.stringify(X)}, added: "2026-09-20" })`);
+      app('switchView("dashboard")');
+      expect(document.querySelector('.dash-transfer .dash-transfer-row')).not.toBeNull();   // wirklich gezeichnet
+      expect(injected()).toBe(0); expect(brokenHandlers()).toEqual([]);
+      app(`openGradeColumn(${G}, { date: "2026-09-01", label: ${JSON.stringify(X)}, type: "test", nth: 1 }, { shown: true })`);   // nth 0: die präparierte Text-Note
+      expect(document.querySelector('#gc-list .gc-sent')).not.toBeNull();
+      expect(document.getElementById('gc-title').textContent).toBe(X);
+      app('closeModal("modal-grade-column"); delete db.settings.gradeTransfer');
+    },
   };
 
   it.each(Object.keys(views))('%s: kein eingeschleustes HTML, alle Handler intakt', (name) => {
@@ -237,9 +248,9 @@ describe('Ansichten mit präparierten Daten', () => {
 
   it('Klick auf Spaltenkopf mit Apostroph öffnet die richtige Spalte', () => {
     app(`openGroupStudents(${G}); switchOverviewTab("grades")`);
-    const th = [...document.querySelectorAll('#overview-content th[onclick]')].find(t => t.getAttribute('onclick').includes('openEditColumnModal'));
+    const th = [...document.querySelectorAll('#overview-content th[onclick]')].find(t => t.getAttribute('onclick').includes('openGradeColumnFromTable'));   // Leistungsseite (BK1)
     const spy = vi.fn();
-    new Function('openEditColumnModal', 'event', th.getAttribute('onclick'))(spy, {});
+    new Function('openGradeColumnFromTable', 'event', th.getAttribute('onclick'))(spy, {});
     expect(spy).toHaveBeenCalledWith('2026-09-01', X, 'test', 0);
   });
 });

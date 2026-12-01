@@ -513,6 +513,11 @@ button.student-name:focus-visible{outline:2px solid var(--accent);outline-offset
 .overview-table tr:last-child td{border-bottom:none;}
 .overview-table .col-sub{display:flex;align-items:center;justify-content:center;gap:var(--space-1);min-width:0;}
 .overview-table .col-type{flex-shrink:0;padding:0 var(--space-1);font-size:10px;font-weight:700;line-height:14px;border-radius:var(--radius-xs);background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border);letter-spacing:.3px;}
+/* Noten noch nicht übertragen (BK2): Zahl im Spaltenkopf, Punkt in der Zelle */
+.overview-table .col-open{flex-shrink:0;min-width:16px;padding:0 var(--space-1);font-size:10px;font-weight:700;line-height:14px;border-radius:var(--radius-xs);background:var(--warning-soft);color:var(--warning);}
+.overview-table td.ov-grade-open{position:relative;}
+.overview-table td.ov-grade-open::after,.ov-open-dot{content:'';position:absolute;top:50%;left:calc(50% + 18px);width:6px;height:6px;transform:translateY(-50%);border-radius:50%;background:var(--warning);pointer-events:none;}
+.ov-open-dot{position:static;display:inline-block;margin:0 var(--space-1) 0 0;vertical-align:middle;transform:none;}
 .overview-table .col-type.weighted{background:var(--bg-elevated);color:var(--text-primary);border-color:var(--text-muted);} /* Klassenarbeit: kräftiger, aber ohne Akzent (AE4) */
 .overview-table .col-title{min-width:0;font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;}
 /* Namensspalte bleibt beim seitlichen Scrollen links stehen */
@@ -1014,6 +1019,18 @@ select option{background:var(--bg-secondary);}
 .dash-plus-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .dash-plus-name span{color:var(--text-secondary);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dash-plus-convert{flex-shrink:0;}
+/* Noch übertragen (BK3): Leistung, Klasse, Namen der offenen Noten; die ganze Zeile ist ein Knopf (keine Knöpfe darin, Regel 55) */
+.dash-transfer{order:5;}
+.dash-transfer-list{display:flex;flex-direction:column;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;}
+.dash-transfer-row{display:flex;flex-direction:column;gap:var(--space-1);min-height:var(--control-h);padding:var(--space-2) var(--space-3);background:none;border:none;border-bottom:1px solid var(--border);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;}
+.dash-transfer-row:last-of-type{border-bottom:none;}
+.dash-transfer-head{display:flex;align-items:baseline;gap:var(--space-2);min-width:0;font-size:14px;}
+.dash-transfer-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dash-transfer-head span{color:var(--text-secondary);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dash-transfer-names{font-size:13px;color:var(--text-secondary);}
+.dash-transfer-more{margin:var(--space-2) var(--space-3);align-self:flex-start;}
+.dash-transfer-list .dash-transfer-more{border-top:none;}
+@media (hover: hover){.dash-transfer-row:hover{background:var(--bg-card);}}
 
 /* ─── Zoom (BUGS G4) ─────────────────── */
 /* Zoomen ist erlaubt. iOS zoomt aber beim Antippen jedes Eingabefelds unter 16 px
@@ -2644,3 +2661,34 @@ input, textarea, [contenteditable="true"]{-webkit-user-select:text;user-select:t
 .seating-day-cls:empty,.seating-date-nav.day-compact .seating-day-cls{display:none;}
 .seating-day-btn:disabled{cursor:default;color:var(--text-muted);border-color:var(--border);background:transparent;}
 
+
+/* ═══ Leistungsseite (BK1, BK2) ═══ */
+.gc-head{flex:1;min-width:0;}
+.gc-head h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gc-sub{margin-top:var(--space-1);font-size:13px;color:var(--text-secondary);}
+.gc-summary{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);margin:0 0 var(--space-3);font-size:14px;color:var(--text-secondary);}
+.gc-summary span:first-child{color:var(--text-primary);font-weight:600;}
+.gc-summary .gc-sum-open{color:var(--warning);font-weight:600;}
+.gc-list{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;}
+.gc-list .grades-veil{margin:0;border:none;}
+/* Feste Spalten: Name · nachgetragen · Note · Status; ohne Abhaken (Schalter aus) ist die Status-Spalte nur für „+ Note“ da */
+.gc-row{display:grid;grid-template-columns:minmax(0,1fr) auto 52px auto;align-items:center;gap:var(--space-2);min-height:var(--control-h);padding:var(--space-1) var(--space-3);border-bottom:1px solid var(--border);font-size:14px;}
+.gc-transfer .gc-row{grid-template-columns:minmax(0,1fr) auto 52px 112px;}
+.gc-row:last-child{border-bottom:none;}
+.gc-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);}
+.gc-grade{min-height:var(--control-h);padding:0 var(--space-1);background:none;border:none;border-radius:var(--radius-xs);font:inherit;font-size:16px;font-weight:700;text-align:center;cursor:pointer;}
+.gc-missing{text-align:center;color:var(--text-muted);font-size:13px;}
+.gc-add{justify-self:stretch;}
+.gc-add .ico{width:14px;height:14px;}
+.gc-late{font-size:12px;color:var(--text-secondary);white-space:nowrap;}
+.gc-sent{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);min-height:var(--control-h);padding:0 var(--space-2);background:var(--warning-soft);border:1px solid transparent;border-radius:var(--radius-sm);color:var(--warning);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.gc-sent.is-sent{background:var(--success-soft);color:var(--success);}
+.gc-sent .ico{width:14px;height:14px;margin:0;}
+@media (hover: hover){.gc-grade:hover{background:var(--bg-card);}}
+/* Handy: „nachgetragen“ in eine eigene Zeile unter den Namen */
+@media (max-width: 480px){
+  .gc-row{grid-template-columns:minmax(0,1fr) 44px auto;}
+  .gc-transfer .gc-row{grid-template-columns:minmax(0,1fr) 44px 100px;}
+  .gc-row > :nth-child(2){grid-column:1;grid-row:2;}
+  .gc-row > :nth-child(2):empty{display:none;}
+}

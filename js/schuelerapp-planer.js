@@ -1497,7 +1497,7 @@ function applyRedemption(g, s, item) {
   if (item.kind === 'grade') {   // die beste Note der Skala: 1 bzw. 15 Punkte (Regel 1)
     const scale = gradeScale(g);
     // redeemRef verbindet Note und Einlösung (BC8): Der Abgleich hält zwei am selben Tag auseinander, Entfernen nimmt genau diese
-    grade = { type: 'muendlich', value: parseGradeInput(String(scale.higherIsBetter ? scale.max : scale.min), scale).value, date: today, note: SA_GRADE_NOTE, redeemRef: entry.id };
+    grade = newGrade({ type: 'muendlich', value: parseGradeInput(String(scale.higherIsBetter ? scale.max : scale.min), scale).value, date: today, note: SA_GRADE_NOTE, redeemRef: entry.id });
     (s.grades = Array.isArray(s.grades) ? s.grades : []).push(grade);
   }
   (s.redeemed = Array.isArray(s.redeemed) ? s.redeemed : []).push(entry);

@@ -1214,6 +1214,7 @@ function refreshStudentViews(groupId) {
   }
   if (active('view-seating') && currentSeatingGroupId === groupId) renderSeatingPlan();
   if (active('view-dashboard')) renderDashboard();
+  if (gradeColumnCtx && gradeColumnCtx.groupId === groupId) refreshGradeColumn();   // Leistungsseite (BK1)
   const lessonSlot = !document.getElementById('modal-lesson').classList.contains('hidden')
     && db.lessonSlots.find(s => s.id === activeLessonId);
   if (lessonSlot && lessonSlot.groupId === groupId) renderLessonAbsent(lessonSlot, activeLessonDate);

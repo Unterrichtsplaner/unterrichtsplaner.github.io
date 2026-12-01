@@ -714,7 +714,7 @@ function giveRoundGrade(studentId, val) {
   if (!parsed) return;
   const type = document.querySelector('#grade-round-bar select')?.value || quickGradeType(groupId);
   const note = type === 'sonstig' ? String(round.name || '').trim() : '';   // BJ1
-  const entry = { type, value: parsed.value, date: currentSeatingDateStr || profileDefaultDate(), note };
+  const entry = newGrade({ type, value: parsed.value, date: currentSeatingDateStr || profileDefaultDate(), note });   // BK5
   if (!Array.isArray(s.grades)) s.grades = [];
   s.grades.push(entry);
   round.done.add(studentId);

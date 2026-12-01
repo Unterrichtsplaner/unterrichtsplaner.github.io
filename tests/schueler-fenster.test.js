@@ -82,7 +82,7 @@ describe('Note geben', () => {
     openAnna();
     q('#sw-grade-btn').click();
     pad().querySelector('[data-val="2-"]').click();
-    expect(stu('g1', 'a').grades).toContainEqual({ type: 'muendlich', value: '2-', date: '2026-11-04', note: '' });
+    expect(stu('g1', 'a').grades).toContainEqual({ type: 'muendlich', value: '2-', date: '2026-11-04', note: '', added: '2026-11-04' });
     expect(M().classList.contains('hidden')).toBe(true);
     expect(toast()).toMatch(/Anna X: 2- \(Mündlich\)/);
     [...document.querySelectorAll('.toast-undo button')].pop().click();
@@ -97,7 +97,7 @@ describe('Note geben', () => {
     const title = pad().querySelector('#sw-grade-title');
     title.value = 'Vokabeltest';
     pad().querySelector('[data-val="1"]').click();
-    expect(stu('g1', 'a').grades).toContainEqual({ type: 'test', value: '1.0', date: '2026-11-04', note: 'Vokabeltest' });
+    expect(stu('g1', 'a').grades).toContainEqual({ type: 'test', value: '1.0', date: '2026-11-04', note: 'Vokabeltest', added: '2026-11-04' });
     expect(JSON.stringify(app('db'))).not.toMatch(/quick_grade_type/);
     app('openSeatingStudentModal("b", "g1", "2026-11-04")');
     q('#sw-grade-btn').click();

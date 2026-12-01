@@ -51,7 +51,7 @@ describe('Notenrunde', () => {
     expect(pop()).not.toBeNull();
     expect(pop().textContent).toMatch(/Anna X/);
     pop().querySelector('[data-val="2-"]').click();
-    expect(stu('g1', 'a').grades).toEqual([{ type: 'muendlich', value: '2-', date: MON, note: '' }]);
+    expect(stu('g1', 'a').grades).toEqual([{ type: 'muendlich', value: '2-', date: MON, note: '', added: '2026-11-02' }]);   // added: Eintragetag (BK5)
     expect(pop()).toBeNull();
     expect(card('a').classList.contains('sc-graded')).toBe(true);
     expect(card('b').classList.contains('sc-graded')).toBe(false);
