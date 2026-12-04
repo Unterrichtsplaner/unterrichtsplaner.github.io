@@ -132,11 +132,13 @@ describe('Ändern und leeren', () => {
     expect(plan().map(t => t.id)).toEqual(before);
   });
 
-  it('leeren eines Themas aus der Liste: bleibt in der Planung, mit Hinweis', () => {
+  it('leeren eines Themas aus der Liste: bleibt bis zur Antwort in der Planung, dann Rückfrage (BL2, tests/thema-leeren)', async () => {
     openL('mo', '2026-11-09'); type('');
     save();
     expect(plan().map(t => t.title)).toEqual(['Brüche erweitern', 'Brüche kürzen', 'Dezimalzahlen']);
-    expect(document.getElementById('toast-container').textContent).toMatch(/bleibt in der Planung/);
+    await new Promise(r => setTimeout(r, 0));
+    expect(document.getElementById('modal-choice').classList.contains('hidden')).toBe(false);
+    app('answerChoice(null)');
   });
 
   it('unverändert schließen: nichts gespeichert', () => {

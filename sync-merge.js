@@ -107,6 +107,7 @@ const MERGE_SPEC = {
           hwItems: { list: i => i.id, onDelete: 'keep', item: { fields: { text: MERGE_TEXT } } },
           testItems: { list: i => i.id, onDelete: 'keep', item: { fields: { text: MERGE_TEXT, topics: { list: k => k, onDelete: 'keep' } } } },   // topics: AJ6
           movedTo: { atomic: 'ask' },
+          noTopic: { atomic: 'ask', what: 'Thema dieser Stunde', show: v => (v ? 'ohne Thema, Planung rückt nach' : 'Thema aus der Planung') },   // BL2
         },
       },
       onDelete: 'keep',   // Daten wandern beim Verlegen unter einen neuen Schlüssel; das Löschen ganzer Stunden prüft mergeDB vorher

@@ -33,7 +33,8 @@ function planAssignments(g, todayStr = formatDate(new Date())) {
   const until = yearEnd || formatDate(addDays(parseDate(todayStr), 365));
   const consumed = new Set(plan.flatMap(t => Array.isArray(t.doneLessons) ? t.doneLessons : []));
   const allLessons = groupLessons(g.id, todayStr, until);
-  const lessons = allLessons.filter(l => !l.ausfall && !consumed.has(lessonKeyOf(l)));
+  // „Ohne Thema“ (BL2): Die Stunde findet statt, bekommt aber nichts aus der Planung, die Reihe rückt nach (wie bei Ausfall)
+  const lessons = allLessons.filter(l => !l.ausfall && !consumed.has(lessonKeyOf(l)) && !noTopicAt(lessonKeyOf(l)));
   const byKey = new Map(), firstDate = new Map();
   const take = (t, list) => {
     let n = topicLength(t) - topicDoneCount(t), unit = topicDoneCount(t);
@@ -74,6 +75,15 @@ function planAssignments(g, todayStr = formatDate(new Date())) {
 }
 // Thema, das in dieser Stunde erledigt wurde (für vergangene Stunden und den Haken)
 function topicDoneIn(g, key) { return groupPlan(g).find(t => Array.isArray(t.doneLessons) && t.doneLessons.includes(key)) || null; }
+// Stunde bewusst ohne Thema aus der Planung (BL2): Merker `noTopic` in lessonData, nie ein leerer Eintrag ohne ihn
+const noTopicAt = key => !!(db.lessonData[key] || {}).noTopic;
+function setNoTopic(key, on) {
+  const d = db.lessonData[key];
+  if (on) { (db.lessonData[key] = d || {}).noTopic = true; return; }
+  if (!d) return;
+  delete d.noTopic;
+  if (!Object.keys(d).length) delete db.lessonData[key];
+}
 function countLessons(groupId, fromStr, untilStr) {
   return untilStr ? groupLessons(groupId, fromStr, untilStr).filter(l => !l.ausfall).length : null;
 }
@@ -467,6 +477,20 @@ function fillLessonPlanBox(slot, dateStr) {
     sync();
     input.addEventListener('input', sync);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitLessonTopic(); } });
+    if (noTopicAt(key)) {
+      // Bewusst ohne Thema (BL2): sichtbar machen und einen Weg zurück anbieten, sonst bliebe der Merker unauffindbar
+      const freeEl = Object.assign(document.createElement('div'), { className: 'lesson-plan-late lesson-plan-free' });
+      freeEl.innerHTML = '<span>Ohne Thema, die Planung geht in der nächsten Stunde weiter</span><button type="button" class="link-btn" data-act="resume">Planung hier fortsetzen</button>';
+      box.querySelector('.lesson-plan-row').before(freeEl);
+      freeEl.querySelector('[data-act="resume"]').addEventListener('click', () => {
+        if (input.value.trim()) { commitLessonTopic(); return; }   // eingetipptes Thema: das gilt dann (hebt den Merker auf)
+        setNoTopic(key, false);
+        saveDB();
+        refreshPlanViews(g.id);
+        renderScheduleViews();
+        renderLessonPlanBox(slot, dateStr);
+      });
+    }
     if (lateLesson) {
       // Liegengeblieben (BF1 a): sonst rutscht es still weiter und landet Wochen später per „Erledigt“ im Unterrichtsinhalt
       const lateEl = Object.assign(document.createElement('div'), { className: 'lesson-plan-late' });
@@ -580,6 +604,7 @@ function commitLessonTopic() {
       refresh(shown);
     });
   } else if (text) {
+    setNoTopic(shown.slotId + '_' + shown.dateStr, false);   // „ohne Thema“ gilt nicht mehr (BL2)
     result = { id: uid(), title: text, pinned: shown.dateStr, pinnedSlot: shown.slotId };
     const { byKey, firstDate } = planAssignments(g);
     const cur = byKey.get(shown.slotId + '_' + shown.dateStr);
@@ -589,15 +614,55 @@ function commitLessonTopic() {
     if (i < 0) i = plan.length;
     plan.splice(i, 0, result);
   } else {
-    // Thema aus der Liste geleert: bleibt geplant (gelöscht wird in der Planung, dort sieht man die ganze Reihe)
-    input.value = topic ? String(topic.title || '') : '';
-    showToast('Das Thema bleibt in der Planung. Löschen geht unter „Ganze Planung“.');
+    // Thema aus der Liste geleert (BL2): bis zur Antwort bleibt es stehen. Gefragt wird nach dem Schließen, damit die
+    // Rückfrage nicht unter dem Stunden-Fenster liegt und „Gespeichert“ nicht ihren Hinweis überdeckt
+    input.value = topic ? normTopicTitle(topic.title) : '';
+    if (topic) setTimeout(() => askClearLessonTopic(g, topic, shown), 0);
     return topic;
   }
   saveDB();
   refreshPlanViews(g.id);
   refresh(shown);
   return result;
+}
+// Thema aus der Planung in einer Stunde geleert (BL2): schieben (diese Stunde ohne Thema, die Reihe rückt nach) oder
+// aus der Planung löschen. Schon abgehakte Stunden bleiben erledigt: Löschen kürzt das Thema dann auf sie (wie AQ26).
+async function askClearLessonTopic(g, t, shown) {
+  const doneN = topicDoneCount(t);
+  const choice = await askChoice('Thema aus dieser Stunde nehmen?',
+    `„${t.title}“: Beim Schieben bleibt diese Stunde ohne Thema und die Planung rückt um eine Stunde nach. `
+    + (doneN ? 'Beim Löschen fallen die restlichen Stunden des Themas weg, schon abgehakte Stunden bleiben erledigt.' : 'Beim Löschen fällt das Thema aus der Planung.'),
+    [{ label: 'Auf die nächste Stunde schieben', value: 'move', primary: true }, { label: 'Aus der Planung löschen', value: 'delete', danger: true }]);
+  if (!choice) return;
+  const key = shown.slotId + '_' + shown.dateStr;
+  if (!db.groups.includes(g) || !groupPlan(g).includes(t)) { showToast('Dieses Thema gibt es nicht mehr (z. B. durch Sync)', 'error'); return; }
+  if (!db.lessonSlots.some(s => s.id === shown.slotId)) { showToast('Diese Stunde gibt es nicht mehr (z. B. durch Sync)', 'error'); return; }
+  const after = () => { saveDB(); refreshPlanViews(g.id); renderScheduleViews(); refreshLessonPlanBox(shown); };
+  const undoOk = () => db.groups.includes(g) && groupPlan(g).includes(t);
+  if (choice === 'move') {
+    setNoTopic(key, true);
+    after();
+    showUndoToast(`„${t.title}“ rückt auf die nächste Stunde`, () => { setNoTopic(key, false); after(); });
+  } else if (doneN) {
+    const before = { lessons: t.lessons, done: t.done };
+    t.lessons = doneN;
+    t.done = t.doneLessons.map(k => String(k).slice(-10)).sort().pop();
+    after();
+    showUndoToast(`„${t.title}“ beendet, abgehakte Stunden bleiben`, () => {
+      if (!undoOk()) return;
+      ['lessons', 'done'].forEach(f => { if (before[f] === undefined) delete t[f]; else t[f] = before[f]; });
+      after();
+    });
+  } else {
+    const plan = ensurePlan(g), i = plan.indexOf(t);
+    plan.splice(i, 1);
+    after();
+    showUndoToast(`Thema „${t.title}“ gelöscht`, () => {
+      if (!db.groups.includes(g) || ensurePlan(g).includes(t)) return;
+      ensurePlan(g).splice(Math.min(i, g.plan.length), 0, t);
+      after();
+    });
+  }
 }
 // Thema-Kachel neu zeichnen, wenn das Stunden-Fenster noch dieselbe Stunde zeigt
 function refreshLessonPlanBox(shown) {

@@ -1395,7 +1395,7 @@ function lessonEntryDates(slotId) {
   const prefix = slotId + '_';
   const marker = d => d.movedTo && Object.keys(d).every(k => k === 'ausfall' || k === 'movedTo');
   return Object.keys(db.lessonData).filter(k => k.startsWith(prefix))
-    .filter(k => { const d = db.lessonData[k]; return d && !marker(d) && Object.values(d).some(v => Array.isArray(v) ? v.length : !!v); })
+    .filter(k => { const d = db.lessonData[k]; return d && !marker(d) && Object.entries(d).some(([f, v]) => f !== 'noTopic' && (Array.isArray(v) ? v.length : !!v)); })
     .map(k => k.slice(prefix.length));
 }
 
