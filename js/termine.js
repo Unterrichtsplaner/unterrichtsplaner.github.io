@@ -320,9 +320,11 @@ function lessonTimeRange(block, part) {
 }
 // Eine einzelne „Hälfte“ in einer Einzelstunde (aus der Zeit mit Doppelstunden) zählt wie eine ganze: So zeigt sie
 // der Stundenplan (AA2), und so müssen Restzeit und Cockpit rechnen – sonst „noch 22 min“ statt 45 (AH3b).
-// `count` = Stunden im selben Block an diesem Tag.
-function lessonPartIn(block, slot, count) {
-  return count === 1 && blockDuration(block) <= 50 ? 'full' : slot.part;
+// `slots` = Stunden im selben Block an diesem Tag. Mit gezählt wird nur, was dort stattfindet: Eine weggelegte oder
+// ausgefallene Stunde am selben Platz machte eine verlegte „Hälfte“ sonst zur halben Einzelstunde (BL1).
+function lessonPartIn(block, slot, slots, dateStr) {
+  const held = slots.filter(s => s === slot || !(db.lessonData[s.id + '_' + dateStr] || {}).ausfall).length;
+  return held === 1 && blockDuration(block) <= 50 ? 'full' : slot.part;
 }
 function minsToTime(m) { return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 
@@ -335,7 +337,7 @@ function lessonsOnDate(dateStr) {
     slots.sort((a, b) => partOrder[a.part || 'full'] - partOrder[b.part || 'full'])
       .forEach(slot => result.push({
         slot, block, dateStr,
-        range: lessonTimeRange(block, lessonPartIn(block, slot, slots.length)),
+        range: lessonTimeRange(block, lessonPartIn(block, slot, slots, dateStr)),
         ausfall: !!(db.lessonData[slot.id + '_' + dateStr] || {}).ausfall,
       }));
   });

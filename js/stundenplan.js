@@ -859,7 +859,7 @@ function buildTimetableCell(d, dayIdx, block, clock = timetableClock()) {
     const sub = (t.sub ? `<span>${escHtml(t.sub)}</span>` : '') +
                 (lesson.room ? `<span class="tt-lesson-room">${escHtml(lesson.room)}</span>` : '');
 
-    const range = lessonTimeRange(block, lessonPartIn(block, lesson, lessons.length));
+    const range = lessonTimeRange(block, lessonPartIn(block, lesson, lessons, dateStr));
     const running = !isAusfall && dateStr === clock.todayStr && range &&
       range.start <= clock.nowMins && clock.nowMins < range.end;
     const isNext = !running && clock.next && clock.next.slot.id === lesson.id && clock.next.dateStr === dateStr;
