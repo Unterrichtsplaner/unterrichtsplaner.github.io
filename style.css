@@ -2481,6 +2481,17 @@ input, textarea, [contenteditable="true"]{-webkit-user-select:text;user-select:t
   .seating-tools.compact .seating-tool-btn .btn-label{display:none;}
   .seating-tools.compact .seating-tool-btn{width:var(--control-h);padding:0;}
 }
+/* BM1: Beim schnellen Tippen auf ↑/↓ bleibt jeder Knopf an seinem Platz. ↑/↓ sind fest breit (zu langer Text endet mit „…“),
+   der Platz der Klasse ist so breit wie der längste Klassenname (--seating-name-w, fitSeatingHeader), das Datum hat eine feste
+   Mindestbreite. So hängt nichts links von ↑/↓ an der gerade gezeigten Klasse oder ihrem Ziel. Schmal (Raster, BI2) ohnehin fest. */
+.seating-toolbar{--seating-day-w:6em;--seating-date-w:calc(6.1em + 2 * var(--space-3));}
+@container seating (min-width: 621px){
+  .seating-class-pick{flex:0 1 var(--seating-name-w, auto);}
+  .seating-date-nav .seating-day-btn{width:var(--seating-day-w);min-width:0;padding:0 var(--space-1);flex:none;}
+  .seating-date-nav .seating-day-cls{flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;}
+  .seating-date-nav.day-compact .seating-day-btn{width:var(--control-h);}
+  .seating-date-wrap .week-label{min-width:var(--seating-date-w);font-variant-numeric:tabular-nums;}
+}
 /* Reicht auch das nicht: der Name bekommt oben eine eigene Zeile, gekürzt wird nur, was selbst dort nicht passt */
 .seating-toolbar.wrap{flex-wrap:wrap;row-gap:var(--space-2);}
 .seating-toolbar.wrap .seating-class-pick{flex:1 1 100%;}

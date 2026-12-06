@@ -116,12 +116,38 @@ function initSeatingPlan() {
 // Läuft bei jedem renderSeatingPlan, also auch nach Größenänderungen (mainContentObserver).
 // Reicht das nicht, bekommt der Name oben eine eigene Zeile (wrap) – dann ist darunter oft wieder Platz für die Wörter.
 // Gekürzt wird nur, was auch in der eigenen Zeile nicht passt.
+// BM1: Entschieden wird nach dem längsten Namen aller Klassen, nicht nach dem gezeigten. Sein Platz (--seating-name-w) ist
+// bei jeder Klasse gleich breit; so bleiben ↑/↓, Datum und Heute beim schnellen Tippen (Klasse wechselt) an ihrer Stelle.
+function seatingNameSlotWidth(pick, trigger) {
+  const probe = trigger.cloneNode(true);   // gleiche Schrift und Regeln wie der echte Knopf, aber unsichtbar
+  probe.removeAttribute('id');
+  probe.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  probe.setAttribute('aria-hidden', 'true');
+  probe.tabIndex = -1;
+  probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;max-width:none;';
+  const nameEl = probe.querySelector('.seating-class-name'), subEl = probe.querySelector('.seating-class-subject');
+  pick.appendChild(probe);
+  let w = 0;
+  try {
+    (db.groups.length ? db.groups : [null]).forEach(g => {
+      if (nameEl) nameEl.textContent = g ? g.className : 'Klasse';
+      if (subEl) subEl.textContent = g ? (g.subject || '') : '';
+      w = Math.max(w, probe.getBoundingClientRect().width);
+    });
+  } finally { probe.remove(); }
+  const shift = parseFloat(getComputedStyle(trigger).marginLeft) || 0;   // Knopf ragt links um --space-2 hinaus (AW1)
+  return Math.ceil(w + shift);
+}
 function fitSeatingHeader() {
   const tools = document.querySelector('.seating-tools'), name = document.getElementById('seating-group-current-label');
   const bar = name && name.closest('.seating-toolbar');
   if (!tools || !name || !bar) return;
   const nav = bar.querySelector('.seating-date-nav');
-  const cut = () => name.scrollWidth > name.clientWidth + 1;
+  const pick = name.closest('.seating-class-pick'), trigger = name.closest('.seating-class-btn');
+  const nameW = pick && trigger ? seatingNameSlotWidth(pick, trigger) : 0;
+  if (pick) { if (nameW > 0) pick.style.setProperty('--seating-name-w', nameW + 'px'); else pick.style.removeProperty('--seating-name-w'); }
+  // Gekürzt wäre der längste Name (nicht nur der gezeigte); ohne Messung (kein Layout) wie bisher am gezeigten Namen
+  const cut = () => nameW > 0 ? pick.getBoundingClientRect().width < nameW - 1 : name.scrollWidth > name.clientWidth + 1;
   const over = () => bar.scrollWidth > bar.clientWidth + 1;
   const tight = () => cut() || over();
   const dayCompact = on => { if (nav) nav.classList.toggle('day-compact', on); };   // ↑/↓ nur als Pfeile (BE10)
