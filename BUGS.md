@@ -1087,7 +1087,7 @@ Rückmeldung 08.12. (wörtlich): „Plusse werden nicht oben angezeigt direkt na
 
 ## BO. Wunsch (08.12.2026): Leistungsseite selbst sortieren
 
-- [x] **BO1** 🟡 **Sortierung auf der Leistungsseite umstellen.** Die Seite, die sich im Dashboard unter „Noch übertragen“ öffnet (`openGradeColumn`), sortiert wie die Schülerliste und die Tabellen der Klassenansicht (eine Wahl `student_list_sort`, BE9/BG1). Bisher kann man das nur in der Klassenansicht umstellen; zum Übertragen in den Schulmanager braucht man oft „Nachname“. Wunsch: Auswahl direkt auf der Leistungsseite. Vorschlag: kleine Auswahl „Sortieren“ über der Liste, dieselbe Wahl wie überall (Regel 104), nach Leistung nur bei aufgedeckten Noten. Erledigt 08.12. (v624): Auswahl `#gc-sort` neben der Zusammenfassung (`setGradeColumnSort`), Test `tests/leistung-sortieren.test.js`. Im Browser nur auf Laptop-Breite angesehen.
+- [x] **BO1** 🟡 **Sortierung auf der Leistungsseite umstellen.** Die Seite, die sich im Dashboard unter „Noch übertragen“ öffnet (`openGradeColumn`), sortiert wie die Schülerliste und die Tabellen der Klassenansicht (eine Wahl `student_list_sort`, BE9/BG1). Bisher kann man das nur in der Klassenansicht umstellen; zum Übertragen in den Schulmanager braucht man oft „Nachname“. Wunsch: Auswahl direkt auf der Leistungsseite. Vorschlag: kleine Auswahl „Sortieren“ über der Liste, dieselbe Wahl wie überall (Regel 104), nach Leistung nur bei aufgedeckten Noten. Erledigt 08.12. (v624): Auswahl `#gc-sort` neben der Zusammenfassung (`setGradeColumnSort`), Test `tests/leistung-sortieren.test.js`. Im Browser auf Handy-, iPad- und Laptop-Breite geprüft.
 
 ## Erledigt
 
