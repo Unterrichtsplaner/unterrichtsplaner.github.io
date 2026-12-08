@@ -832,6 +832,8 @@ input[name="new-lesson-part"]:checked + .duration-btn {
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.09);border-radius:99px;}
 @media (hover: hover){::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.18);}}
 .hidden{display:none !important;}
+/* Passwortfelder stehen in eigenen Formularen (BN2), die das Layout nicht ändern */
+.pw-form{display:contents;}
 .class-level{display:flex;flex-direction:column;height:100%;}
 select option{background:var(--bg-secondary);}
 

@@ -102,7 +102,9 @@ function tuneTextField(el) {
   const set = (name, value) => { if (!el.hasAttribute(name)) el.setAttribute(name, value); };
   set('autocorrect', 'off');
   set('lang', 'de');
-  if (NAME_FIELD_IDS.has(el.id)) { set('spellcheck', 'false'); set('autocapitalize', 'words'); set('autocomplete', 'off'); }
+  // Keine Browser-Vorschläge: Sonst hält der Browser freie Felder für „Benutzername“ und bietet Passwörter an (BN2)
+  set('autocomplete', 'off');
+  if (NAME_FIELD_IDS.has(el.id)) { set('spellcheck', 'false'); set('autocapitalize', 'words'); }
 }
 function tuneTextFields(root) {
   if (root.matches && root.matches('input, textarea')) tuneTextField(root);

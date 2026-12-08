@@ -51,6 +51,8 @@ document.addEventListener('click', e => {
   if (watchPop && watchPop.btn.contains(e.target)) return;
   closeWatchPop();
 });
+// Formulare gibt es nur, damit Browser Passwortfelder richtig zuordnen (BN2): Enter lädt die Seite nie neu
+document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('watch-pop')) closeWatchPop(); });
 // ▸ zu js/noten.js, Abschnitt „Halbjahre (Y7)“
 if (window.matchMedia) {
