@@ -109,6 +109,13 @@ function renderGradeColumn() {
   allBtn.textContent = open === 1 ? 'Als übertragen markieren' : `Alle ${open} als übertragen markieren`;
   document.getElementById('gc-btn-edit').classList.toggle('hidden', !ctx.fromTable);
 
+  // Sortieren wie in der Tabelle (BO1): eine gemeinsame Wahl, nach Leistung nur bei sichtbaren Noten (Regel 104)
+  const sort = studentListSortState(ctx.shown);
+  const sortSel = document.getElementById('gc-sort');
+  sortSel.innerHTML = studentSortOptionsHTML(sort.options.map(([k, l]) => [k, k === 'avg' ? 'Schnitt' : l]), sort.mode);
+  sortSel.value = sort.mode;
+  sortSel.onchange = () => setGradeColumnSort(sortSel.value);
+
   const list = document.getElementById('gc-list');
   if (!ctx.shown) {
     list.innerHTML = gradesVeilHTML('Die Noten sind verborgen, damit am Beamer niemand mitliest.');
@@ -154,6 +161,15 @@ function renderGradeColumn() {
     const sentBtn = row.querySelector('.gc-sent');
     if (sentBtn) sentBtn.addEventListener('click', () => toggleGradeSent(ctx.groupId, s, g));
   });
+}
+
+// Neue Sortierung (BO1): gilt auch für Schülerliste und Tabellen (BG1), die dahinter offen sein können. Fokus bleibt auf der Auswahl.
+function setGradeColumnSort(v) {
+  const ctx = gradeColumnCtx;
+  if (!ctx || !storeStudentListSort(v)) return;
+  refreshStudentViews(ctx.groupId);   // zeichnet auch die Leistungsseite neu
+  if (!document.getElementById('view-students').classList.contains('active')) refreshGradeColumn();
+  document.getElementById('gc-sort').focus();
 }
 
 // Gehört die Note noch zum aktuellen Stand? (Abgleich oder anderes Fenster kann `db` ersetzt haben, Regel 32)
