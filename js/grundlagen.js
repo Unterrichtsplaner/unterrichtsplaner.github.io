@@ -732,6 +732,12 @@ function closeModal(id) {
     storageAfterModalsClosed(); // Stand eines anderen Fensters, der auf das Schließen gewartet hat (BUGS T1)
     syncAfterModalsClosed();    // Cloud-Stand, der auf das Schließen gewartet hat (BUGS P1)
   }
+  if (wasOpen && id === 'modal-seating-student') afterNextFrame(redrawSeatingAfterModal);   // BN1
+}
+// Im nächsten Bild (nach dem Zeichnen); jsdom kennt requestAnimationFrame nicht
+function afterNextFrame(fn) {
+  if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(() => fn());
+  else setTimeout(fn, 16);
 }
 // Fenster als Dialog auszeichnen (Rolle, Titel) – für Screenreader (BUGS O8)
 function labelModals() {

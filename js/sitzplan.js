@@ -651,6 +651,14 @@ function lastParticipation(s, n, until = null) {
 }
 // Auf der Sitzplan-Karte: nur die letzte Stunde mit Mitarbeit bis zum Tag im Sitzplan, ein Zeichen in seiner Farbe
 // (BE16; vorher die letzten 3, drei „++“ liefen über den Rand kleiner Karten). Pro Tag gibt es einen Eintrag ohne Titel.
+// Nach dem Schließen des Schüler-Fensters den Sitzplan noch einmal zeichnen (BN1): Safari auf dem iPad (App vom
+// Home-Bildschirm) malte, was unter dem offenen Fenster mit Unschärfe neu gebaut wurde, erst beim nächsten Ansichtswechsel –
+// ein eben gegebenes Plus fehlte auf der Karte. Fokus bleibt auf der Karte (keepFocusWhile).
+function redrawSeatingAfterModal() {
+  if (!document.getElementById('view-seating')?.classList.contains('active')) return;
+  if (!document.getElementById('modal-seating-student').classList.contains('hidden')) return;   // schon wieder offen
+  keepFocusWhile(() => renderSeatingPlan());
+}
 function participationTrendHTML(s, dateStr) {
   const [p] = lastParticipation(s, 1, dateStr);
   if (!p) return '<div class="sc-trend sc-trend-empty">–</div>';
